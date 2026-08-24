@@ -30,3 +30,32 @@ export type LoginPayload = {
   email: string
   password: string
 }
+
+/**
+ * Espejo de `TaskTransformer` del backend (app/transformers/task_transformer.ts).
+ */
+export type TaskStatus = 'pending' | 'in_progress' | 'done'
+
+export type Task = {
+  id: number
+  title: string
+  status: TaskStatus
+  dueDate: string | null
+  isOverdue: boolean
+  assignee: {
+    id: number
+    fullName: string | null
+    initials: string
+  }
+  createdAt: string
+  updatedAt: string
+}
+
+export type CreateTaskPayload = {
+  title: string
+}
+
+export type UpdateTaskPayload = {
+  status?: TaskStatus
+  dueDate?: string | null
+}

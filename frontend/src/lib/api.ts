@@ -1,4 +1,12 @@
-import type { AuthResult, LoginPayload, SignupPayload, User } from '@/lib/types'
+import type {
+  AuthResult,
+  CreateTaskPayload,
+  LoginPayload,
+  SignupPayload,
+  Task,
+  UpdateTaskPayload,
+  User,
+} from '@/lib/types'
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3333'
 
@@ -35,6 +43,8 @@ const FIELD_LABELS: Record<string, string> = {
   email: 'el email',
   password: 'la contraseña',
   passwordConfirmation: 'la confirmación de la contraseña',
+  title: 'el título',
+  dueDate: 'la fecha de vencimiento',
 }
 
 const label = (field?: string) => FIELD_LABELS[field ?? ''] ?? 'el campo'
@@ -55,6 +65,8 @@ function translate(error: BackendError): string {
       return 'Las contraseñas no coinciden.'
     case 'email':
       return 'Introduce una dirección de email válida.'
+    case 'date':
+      return `Introduce ${label(field)} como una fecha real, con día, mes y año.`
     case 'required':
       return `Falta rellenar ${label(field)}.`
     case 'minLength':
@@ -102,7 +114,7 @@ function toApiError(status: number, body: unknown): ApiError {
 }
 
 type RequestOptions = {
-  method?: 'GET' | 'POST'
+  method?: 'GET' | 'POST' | 'PATCH'
   body?: unknown
   token?: string | null
 }
@@ -163,4 +175,52 @@ export function logout(token: string): Promise<void> {
   return request('/api/v1/account/logout', { method: 'POST', token }).then(
     () => undefined,
   )
+}
+
+/** Fecha local del navegador en `YYYY-MM-DD`, el "día de quien consulta". */
+function todayParam(): string {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+export function listTasks(token: string): Promise<Task[]> {
+  return request<{ data: Task[] }>('/api/v1/tasks', { token }).then(
+    (response) => response.data,
+  )
+}
+
+export function getTask(id: number, token: string): Promise<Task> {
+  return request<{ data: Task }>(
+    `/api/v1/tasks/${id}?today=${todayParam()}`,
+    { token },
+  ).then((response) => response.data)
+}
+
+export function createTask(
+  payload: CreateTaskPayload,
+  token: string,
+): Promise<Task> {
+  return request<{ data: Task }>(`/api/v1/tasks?today=${todayParam()}`, {
+    method: 'POST',
+    body: payload,
+    token,
+  }).then((response) => response.data)
+}
+
+export function updateTask(
+  id: number,
+  payload: UpdateTaskPayload,
+  token: string,
+): Promise<Task> {
+  return request<{ data: Task }>(
+    `/api/v1/tasks/${id}?today=${todayParam()}`,
+    {
+      method: 'PATCH',
+      body: payload,
+      token,
+    },
+  ).then((response) => response.data)
 }
