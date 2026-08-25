@@ -7,7 +7,13 @@ import { DateTime } from 'luxon'
 /**
  * El "día de quien consulta" viaja como query param `today` (`YYYY-MM-DD`)
  * en las tres rutas que devuelven la representación de detalle. Si falta o
- * es inválido, se cae a la fecha UTC del propio servidor como respaldo.
+ * es inválido, se cae a la fecha del propio servidor como respaldo.
+ *
+ * El respaldo usa la zona local del proceso (no UTC explícito) a propósito:
+ * es la misma zona por defecto que Luxon usa tanto para parsear `raw` como
+ * para leer `dueDate` desde SQLite vía Lucid. Mezclar UTC con la zona local
+ * en la comparación de `isOverdueAsOf` desplazaría el borde del día hasta el
+ * offset completo del servidor.
  */
 function resolveToday(request: HttpContext['request']): DateTime {
   const raw = request.qs().today
@@ -17,7 +23,7 @@ function resolveToday(request: HttpContext['request']): DateTime {
     if (parsed.isValid) return parsed
   }
 
-  return DateTime.utc()
+  return DateTime.local()
 }
 
 export default class TasksController {

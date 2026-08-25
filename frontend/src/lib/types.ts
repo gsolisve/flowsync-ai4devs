@@ -40,8 +40,6 @@ export type Task = {
   id: number
   title: string
   status: TaskStatus
-  dueDate: string | null
-  isOverdue: boolean
   assignee: {
     id: number
     fullName: string | null
@@ -49,6 +47,15 @@ export type Task = {
   }
   createdAt: string
   updatedAt: string
+}
+
+/**
+ * `dueDate`/`isOverdue` solo viajan en la lectura individual, la creación y
+ * la actualización — `GET /tasks` (la lista) no los incluye.
+ */
+export type TaskDetail = Task & {
+  dueDate: string | null
+  isOverdue: boolean
 }
 
 export type CreateTaskPayload = {

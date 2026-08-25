@@ -4,6 +4,7 @@ import type {
   LoginPayload,
   SignupPayload,
   Task,
+  TaskDetail,
   UpdateTaskPayload,
   User,
 } from '@/lib/types'
@@ -192,8 +193,8 @@ export function listTasks(token: string): Promise<Task[]> {
   )
 }
 
-export function getTask(id: number, token: string): Promise<Task> {
-  return request<{ data: Task }>(
+export function getTask(id: number, token: string): Promise<TaskDetail> {
+  return request<{ data: TaskDetail }>(
     `/api/v1/tasks/${id}?today=${todayParam()}`,
     { token },
   ).then((response) => response.data)
@@ -202,8 +203,8 @@ export function getTask(id: number, token: string): Promise<Task> {
 export function createTask(
   payload: CreateTaskPayload,
   token: string,
-): Promise<Task> {
-  return request<{ data: Task }>(`/api/v1/tasks?today=${todayParam()}`, {
+): Promise<TaskDetail> {
+  return request<{ data: TaskDetail }>(`/api/v1/tasks?today=${todayParam()}`, {
     method: 'POST',
     body: payload,
     token,
@@ -214,8 +215,8 @@ export function updateTask(
   id: number,
   payload: UpdateTaskPayload,
   token: string,
-): Promise<Task> {
-  return request<{ data: Task }>(
+): Promise<TaskDetail> {
+  return request<{ data: TaskDetail }>(
     `/api/v1/tasks/${id}?today=${todayParam()}`,
     {
       method: 'PATCH',

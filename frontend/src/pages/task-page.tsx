@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import * as api from '@/lib/api'
 import { ApiError } from '@/lib/api'
-import type { Task, TaskStatus } from '@/lib/types'
+import type { TaskDetail, TaskStatus } from '@/lib/types'
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
   pending: 'Pendiente',
@@ -21,7 +21,7 @@ const STATUS_LABELS: Record<TaskStatus, string> = {
 export function TaskPage() {
   const { id } = useParams<{ id: string }>()
   const { token } = useAuth()
-  const [task, setTask] = useState<Task | null>(null)
+  const [task, setTask] = useState<TaskDetail | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [dueDate, setDueDate] = useState('')
   const [dueDateError, setDueDateError] = useState<string | undefined>()
